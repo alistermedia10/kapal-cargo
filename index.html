@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Manajemen Cargo Kapal V3</title>
+    
+    <!-- Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #0f172a;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --bg: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-light: #64748b;
+            --danger: #ef4444;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --border-radius: 10px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', sans-serif; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            padding: 15px;
+        }
+
+        .app-container {
+            max-width: 1000px; /* Lebih lebar untuk menampung kolom baru */
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* HEADER */
+        .header {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+        .header h1 { font-size: 1.5rem; margin-bottom: 5px; }
+        .header p { font-size: 0.9rem; opacity: 0.8; }
+
+        /* CARD STYLES */
+        .card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            border: 1px solid #e2e8f0;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* FORM GRID */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); /* 2 Kolom Default */
+            gap: 15px;
+        }
+
+        .form-full { grid-column: span 2; } /* Penuh 1 Baris */
+
+        .form-group { margin-bottom: 10px; }
+        .form-label { display: block; margin-bottom: 5px; font-size: 0.9rem; font-weight: 500; color: var(--text-main); }
+        
+        .form-input {
+            width: 100%;
+            padding: 10px;
+            font-size: 0.95rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background: #f8fafc;
+        }
+        .form-input:focus { outline: none; border-color: var(--accent); background: #fff; }
+        .uppercase { text-transform: uppercase; }
+
+        /* Highlight Hasil Perhitungan */
+        .result-box {
+            background: #ecfdf5;
+            color: #065f46;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #a7f3d0;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        /* DYNAMIC INPUT BAY */
+        .bay-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px dashed #cbd5e1;
+        }
+        .bay-item { background: white; padding: 8px; border-radius: 6px; border: 1px solid #e2e8f0; }
+        .bay-label { font-size: 0.75rem; font-weight: 700; color: var(--text-light); display: block; }
+
+        /* BUTTONS */
+        .btn-group { display: flex; gap: 10px; margin-top: 20px; }
+        .btn {
+            flex: 1; padding: 12px; border: none; border-radius: 6px;
+            font-weight: 700; cursor: pointer; font-size: 0.95rem; transition: 0.2s;
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-secondary { background: #94a3b8; color: white; }
+        .btn-warning { background: var(--warning); color: white; }
+
+        /* TABLE LAYOUT FIX (PERBAIKAN SHIFTING) */
+        .table-container {
+            overflow-x: auto; /* Agar bisa scroll horizontal di HP */
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            /* Mencegah pergeseran kolom */
+            table-layout: fixed; 
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        th { background: #f1f5f9; font-weight: 600; color: var(--text-main); }
+        
+        /* Atur Lebar Kolom Agar Tidak Bergeser */
+        .col-name { width: 180px; }
+        .col-engine { width: 100px; }
+        .col-bay { width: 80px; }
+        .col-time { width: 150px; }
+        .col-box { width: 80px; }
+        .col-action { width: 140px; }
+
+        .action-btn {
+            padding: 4px 8px; border-radius: 4px; border: none; cursor: pointer; margin-right: 5px; color: white; font-size: 0.75rem;
+        }
+        .btn-edit { background: #f59e0b; }
+        .btn-delete { background: var(--danger); }
+
+        /* TOAST */
+        .toast {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            background: #333; color: white; padding: 12px 24px;
+            border-radius: 50px; font-size: 0.9rem;
+            opacity: 0; pointer-events: none; transition: 0.3s;
+            z-index: 100; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .toast.show { opacity: 1; }
+
+        /* Responsive HP */
+        @media (max-width: 600px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .form-full { grid-column: span 1; }
+            table { table-layout: auto; } /* Di HP biarkan table mengatur sendiri karena scroll */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- Header -->
+        <div class="header">
+            <h1>🚢 Data Kapal Cargo Pro</h1>
+            <p>Jadwal, Muatan, & Estimasi Waktu</p>
+        </div>
+
+        <!-- Form Input -->
+        <div class="card">
+            <div class="card-title">
+                <span id="formTitle">Input Data Baru</span>
+                <span style="font-size:0.8rem; font-weight:400; color:var(--text-light);">Operator</span>
+            </div>
+            
+            <form id="kapalForm" onsubmit="event.preventDefault(); simpanData();">
+                <input type="hidden" id="editId" value="">
+
+                <!-- Group 1: Identitas Kapal -->
+                <div class="form-grid">
+                    <div class="form-group form-full">
+                        <label class="form-label">Nama Kapal</label>
+                        <input type="text" id="namaKapal" class="form-input uppercase" placeholder="Contoh: MSC ZOE" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Mesin CC (Bekerja)</label>
+                        <input type="number" id="mesinCC" class="form-input" placeholder="CC" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Jumlah Bay Total</label>
+                        <input type="number" id="jumlahBay" class="form-input" placeholder="Contoh: 5" required min="1" onchange="generateBayInputs()" oninput="generateBayInputs()">
+                    </div>
+                </div>
+
+                <!-- Group 2: Jadwal -->
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Kedatangan (Tgl & Jam)</label>
+                        <input type="datetime-local" id="waktuDatang" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Keberangkatan (Tgl & Jam)</label>
+                        <input type="datetime-local" id="waktuBerangkat" class="form-input" required>
+                    </div>
+                </div>
+
+                <!-- Group 3: Muatan & Perhitungan Waktu -->
+                <div class="form-group" style="background:#f0f9ff; padding:15px; border-radius:8px; border:1px solid #bae6fd; margin-top:10px;">
+                    <div class="card-title" style="border:none; margin:0; padding:0; font-size:0.95rem; margin-bottom:10px;">📦 Data Muatan & Estimasi Waktu</div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Box Loading</label>
+                            <input type="number" id="boxLoad" class="form-input" placeholder="0" value="0" oninput="hitungWaktu()">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Box Discharge</label>
+                            <input type="number" id="boxDischarge" class="form-input" placeholder="0" value="0" oninput="hitungWaktu()">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Waktu / Box (Menit)</label>
+                            <input type="number" id="menitPerBox" class="form-input" placeholder="2" value="2" required oninput="hitungWaktu()">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Total Waktu (Estimasi)</label>
+                            <div id="totalWaktuResult" class="result-box">0 Menit</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Group 4: Dynamic Bay Input -->
+                <div class="form-group form-full">
+                    <label class="form-label">Detail Row Per Bay</label>
+                    <div id="bayContainer" class="bay-grid">
+                        <div style="padding:10px; color:#94a3b8;">Isi Jumlah Bay terlebih dahulu...</div>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-primary" id="btnSave">💾 Simpan Data</button>
+                    <button type="button" class="btn btn-secondary" id="btnCancel" onclick="resetForm()" style="display:none;">❌ Batal</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- List Data -->
+        <div class="card">
+            <div class="card-title">
+                Daftar Kapal Tersimpan
+                <button class="action-btn" style="background: var(--success); float:right;" onclick="downloadCSV()">📥 Download Spreadsheet</button>
+            </div>
+            
+            <div class="table-container">
+                <table id="dataTable">
+                    <thead>
+                        <tr>
+                            <th class="col-name">Nama Kapal</th>
+                            <th class="col-engine">Mesin CC</th>
+                            <th class="col-time">Datang</th>
+                            <th class="col-time">Berangkat</th>
+                            <th class="col-box">Load</th>
+                            <th class="col-box">Disch</th>
+                            <th class="col-time">Total Waktu</th>
+                            <th class="col-bay">Bays</th>
+                            <th class="col-action">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Data JS -->
+                    </tbody>
+                </table>
+            </div>
+            <div id="emptyState" style="text-align:center; padding:20px; color:#94a3b8; display:none;">Belum ada data.</div>
+        </div>
+
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">Pesan Notifikasi</div>
+
+    <script>
+        const STORAGE_KEY = 'DATA_KAPAL_CARGO_V3';
+        let isEditMode = false;
+
+        // --- 1. FUNGSI HITUNG WAKTU OTOMATIS ---
+        function hitungWaktu() {
+            const boxLoad = parseInt(document.getElementById('boxLoad').value) || 0;
+            const boxDisch = parseInt(document.getElementById('boxDischarge').value) || 0;
+            const minPerBox = parseInt(document.getElementById('menitPerBox').value) || 0;
+
+            const totalBox = boxLoad + boxDisch;
+            const totalMin = totalBox * minPerBox;
+
+            let text = `${totalMin} Menit`;
+            if (totalMin > 60) {
+                const jam = Math.floor(totalMin / 60);
+                const sisa = totalMin % 60;
+                text = `${jam} Jam ${sisa > 0 ? sisa + ' Menit' : ''}`;
+            }
+
+            document.getElementById('totalWaktuResult').innerText = text;
+        }
+
+        // --- 2. GENERATE DYNAMIC INPUTS ---
+        function generateBayInputs() {
+            const jumlah = parseInt(document.getElementById('jumlahBay').value) || 0;
+            const container = document.getElementById('bayContainer');
+            
+            container.innerHTML = '';
+
+            if (jumlah <= 0) return;
+
+            for (let i = 1; i <= jumlah; i++) {
+                const div = document.createElement('div');
+                div.className = 'bay-item';
+                div.innerHTML = `
+                    <span class="bay-label">Bay ${i}</span>
+                    <input type="number" class="form-input input-row" data-bay="${i}" placeholder="Row" required style="font-size:0.85rem; padding:8px;">
+                `;
+                container.appendChild(div);
+            }
+        }
+
+        // --- 3. SIMPAN / UPDATE DATA ---
+        function simpanData() {
+            const nama = document.getElementById('namaKapal').value.trim().toUpperCase();
+            const cc = document.getElementById('mesinCC').value;
+            const jumlahBay = parseInt(document.getElementById('jumlahBay').value);
+            const datang = document.getElementById('waktuDatang').value;
+            const berangkat = document.getElementById('waktuBerangkat').value;
+            const boxLoad = document.getElementById('boxLoad').value;
+            const boxDisch = document.getElementById('boxDischarge').value;
+            const menitBox = document.getElementById('menitPerBox').value;
+            const totalWaktuText = document.getElementById('totalWaktuResult').innerText;
+
+            // Ambil Row dari Input Dinamis
+            const rowInputs = document.querySelectorAll('.input-row');
+            const detailBays = [];
+            rowInputs.forEach(input => {
+                detailBays.push({ bay: input.getAttribute('data-bay'), row: input.value });
+            });
+
+            if(!nama || !jumlahBay) { showToast("Lengkapi data wajib!"); return; }
+
+            let dataLog = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            const editId = document.getElementById('editId').value;
+
+            const newData = {
+                id: editId ? editId : Date.now(),
+                nama, cc, jumlahBay, detailBays,
+                datang, berangkat,
+                boxLoad, boxDisch, menitBox, totalWaktuText,
+                waktu: new Date().toLocaleString('id-ID')
+            };
+
+            if(editId) {
+                const index = dataLog.findIndex(d => d.id == editId);
+                dataLog[index] = newData;
+                showToast("Data Berhasil Diupdate!");
+            } else {
+                dataLog.unshift(newData);
+                showToast("Data Berhasil Disimpan!");
+            }
+
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(dataLog));
+            resetForm();
+            renderTable();
+        }
+
+        // --- 4. RENDER TABEL ---
+        function renderTable() {
+            const dataLog = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            const tbody = document.querySelector('#dataTable tbody');
+            const emptyState = document.getElementById('emptyState');
+            tbody.innerHTML = '';
+
+            if (dataLog.length === 0) {
+                emptyState.style.display = 'block';
+                return;
+            }
+            emptyState.style.display = 'none';
+
+            dataLog.forEach(item => {
+                // Format tgl simple
+                const fmtDate = (str) => str ? str.replace('T', ' ') : '-';
+                
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="col-name" style="font-weight:600;">${item.nama}</td>
+                    <td class="col-engine">${item.cc} CC</td>
+                    <td class="col-time" style="font-size:0.8rem;">${fmtDate(item.datang)}</td>
+                    <td class="col-time" style="font-size:0.8rem;">${fmtDate(item.berangkat)}</td>
+                    <td class="col-box">${item.boxLoad}</td>
+                    <td class="col-box">${item.boxDisch}</td>
+                    <td class="col-time" style="font-weight:700; color:var(--accent);">${item.totalWaktuText}</td>
+                    <td class="col-bay" style="text-align:center;">${item.jumlahBay}</td>
+                    <td class="col-action">
+                        <button class="action-btn btn-edit" onclick="editData(${item.id})">Edit</button>
+                        <button class="action-btn btn-delete" onclick="hapusData(${item.id})">Hapus</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // --- 5. EDIT DATA ---
+        function editData(id) {
+            const dataLog = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            const item = dataLog.find(d => d.id == id);
+            if(!item) return;
+
+            document.getElementById('editId').value = item.id;
+            document.getElementById('namaKapal').value = item.nama;
+            document.getElementById('mesinCC').value = item.cc;
+            document.getElementById('jumlahBay').value = item.jumlahBay;
+            document.getElementById('waktuDatang').value = item.datang;
+            document.getElementById('waktuBerangkat').value = item.berangkat;
+            document.getElementById('boxLoad').value = item.boxLoad;
+            document.getElementById('boxDischarge').value = item.boxDisch;
+            document.getElementById('menitPerBox').value = item.menitBox;
+            
+            generateBayInputs();
+            // Isi ulang row
+            const rowInputs = document.querySelectorAll('.input-row');
+            rowInputs.forEach(input => {
+                const b = input.getAttribute('data-bay');
+                const d = item.detailBays.find(r => r.bay == b);
+                if(d) input.value = d.row;
+            });
+            hitungWaktu(); // Refresh hitungan waktu
+
+            document.getElementById('formTitle').innerText = "Edit Data Kapal";
+            document.getElementById('btnSave').innerText = "Update Data";
+            document.getElementById('btnSave').classList.remove('btn-primary');
+            document.getElementById('btnSave').classList.add('btn-warning');
+            document.getElementById('btnCancel').style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function hapusData(id) {
+            if(confirm("Hapus data ini?")) {
+                let dataLog = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+                dataLog = dataLog.filter(d => d.id != id);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(dataLog));
+                renderTable();
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('kapalForm').reset();
+            document.getElementById('editId').value = "";
+            document.getElementById('bayContainer').innerHTML = '<div style="padding:10px; color:#94a3b8;">Isi Jumlah Bay terlebih dahulu...</div>';
+            document.getElementById('totalWaktuResult').innerText = "0 Menit";
+            
+            document.getElementById('formTitle').innerText = "Input Data Baru";
+            document.getElementById('btnSave').innerText = "💾 Simpan Data";
+            document.getElementById('btnSave').classList.add('btn-primary');
+            document.getElementById('btnSave').classList.remove('btn-warning');
+            document.getElementById('btnCancel').style.display = 'none';
+        }
+
+        // --- 6. DOWNLOAD CSV ---
+        function downloadCSV() {
+            let dataLog = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            if(dataLog.length === 0) { showToast("Tidak ada data!"); return; }
+
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "Waktu Input,Nama Kapal,Mesin CC,Kedatangan,Keberangkatan,Box Loading,Box Discharge,Menit/Box,Total Waktu Kerja\n";
+
+            dataLog.forEach(row => {
+                // Format CSV: Hilangkan koma agar tidak merusak kolom
+                const cleanStr = (s) => `"${s || ''}"`;
+                csvContent += `${cleanStr(row.waktu)},${cleanStr(row.nama)},${cleanStr(row.cc)},${cleanStr(row.datang)},${cleanStr(row.berangkat)},${row.boxLoad},${row.boxDisch},${row.menitBox},"${row.totalWaktuText}"\n`;
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "Laporan_Kapal_Cargo_Complete.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        document.addEventListener('DOMContentLoaded', renderTable);
+    </script>
+</body>
+</html>
